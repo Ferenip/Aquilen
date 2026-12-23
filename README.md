@@ -133,7 +133,7 @@ Aquilen, tarama araçlarını bilgisayarınızdan tamamen izole edilmiş bir kon
 ### 3. İlk Kurulum Sihirbazını Tamamlayın
 1. Uygulamayı açın ve dilinizi seçin (`Türkçe`, `English`, `Deutsch`, `Русский`).
 2. Yasal sorumluluk beyannamesini okuyup onaylayın.
-3. 3. adımda **"Tarama Motorunu Otomatik İndir (Ücretsiz · Hesap Gerekmez)"** butonuna tıklayın. Hazır güvenlik tarama imajı (`ghcr.io/ferenip/aquilen-engine:0.1.0`) hiçbir hesap veya giriş gerektirmeden otomatik indirilir.
+3. adımda **"Tarama Motorunu Otomatik İndir (Ücretsiz · Hesap Gerekmez)"** butonuna tıklayın. Hazır güvenlik tarama imajı (`ghcr.io/ferenip/aquilen-engine:0.1.0`) hiçbir hesap veya giriş gerektirmeden otomatik indirilir.
 
 ### 4. API Anahtarınızı Ekleyin ve Denetimi Başlatın
 1. Üst menüden **API & AI** sekmesine geçin, sağlayıcınızı seçin ve kendi API anahtarınızı yapıştırıp **Kasaya Şifreleyip Kaydet** butonuna basın.
