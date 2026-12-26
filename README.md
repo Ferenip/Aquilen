@@ -1,114 +1,62 @@
 <div align="center">
 
-<img src="screenshots/aquilen-logo.png" alt="Aquilen Logo" width="104" height="104" />
+<img src="screenshots/aquilen-logo.png" alt="Aquilen" width="92" height="92" />
 
 # Aquilen
 
-**Kendi Web Sitenizi Dakikalar İçinde Güvenle Denetleyin — Terminal Yok, Karmaşık Kurulum Yok, Canlı Siteye Zarar Yok.**
+Kendi web siteni terminal açmadan, canlı siteye zarar vermeden kontrol edebileceğin masaüstü güvenlik uygulaması.
 
-![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux-0ea5e9?style=for-the-badge)
-![Languages](https://img.shields.io/badge/Diller-TR%20%7C%20EN%20%7C%20DE%20%7C%20RU-10b981?style=for-the-badge)
-![Security](https://img.shields.io/badge/Tarama-Zarars%C4%B1z%20%26%20Salt--Okunur-14b8a6?style=for-the-badge)
-![Privacy](https://img.shields.io/badge/Telemetri-S%C4%B1f%C4%B1r%20(100%25%20Yerel)-6366f1?style=for-the-badge)
-
-[İndirme (Releases)](../../releases/latest) · [Nasıl Çalışır?](#nasıl-çalışır-3-aşamalı-mimari) · [Video Rehberler](#video-kurulum--kullanım-rehberleri) · [Kurulum](#adım-adım-kurulum) · [Ekran Görüntüleri](#gerçek-uygulama-ekran-görüntüleri) · [SSS](#sık-sorulan-sorular)
+[İndir](https://github.com/Ferenip/Aquilen/releases/latest) · [Ekran Görüntüleri](#ekran-görüntüleri) · [Kurulum](#kurulum) · [Videolar](#kurulum-ve-kullanım-videoları)
 
 </div>
 
 ---
 
-## Nedir ve Neden Geliştirildi?
+## Aquilen ne işe yarar?
 
-Siber güvenlik denetim araçlarının büyük çoğunluğu Linux komut satırı, karmaşık kurulumlar ve ileri düzey teknik bilgi gerektirir. Ayrıca kontrolsüz çalıştırılan tarama araçları canlı bir işletme web sitesini yavaşlatabilir, kilitleyebilir veya yüksek yapay zekâ faturalarına yol açabilir.
+Web sitesi güvenliğini kontrol etmek için kullanılan araçların çoğu terminalden kurulur, karmaşık ayarlar ister ve yanlış kullanıldığında canlı bir işletme sitesini yorabilir. Aquilen bu işi sade bir masaüstü uygulamasına indirger.
 
-**Aquilen**, teknik bilgisi olmayan işletme sahiplerinin ve geliştiricilerin **yalnızca mülkiyetini doğruladıkları kendi web sitelerini** modern bir masaüstü arayüzüyle güvenle denetleyebilmesi için geliştirilmiştir:
+Uygulama iki aşamada çalışır. Önce SSL sertifikası, HTTP güvenlik başlıkları ve temel sunucu kontrolleri bilgisayarındaki izole konteyner içinde ücretsiz şekilde yapılır. Ardından seçtiğin yapay zekâ modeli yalnızca bu gerçek tarama çıktılarını inceleyip anlaşılır bir özet ve çözüm önerileri hazırlar. Böylece hem API maliyeti çok düşük kalır hem de uydurma bulgularla uğraşmazsın.
 
-- **Sahiplik Kanıtı Olmadan Çalışmaz:** Cloudflare (`1.1.1.1`) ve Google (`8.8.8.8`) DNS-over-HTTPS çapraz doğrulaması + her tarama için tek kullanımlık 256-bit doğrulama kodu şarttır.
-- **Canlı Siteye Zarar Vermez:** Yıkıcı istismar (exploit), brute-force, DoS veya serbest kabuk (`bash`) komutları sistemde hiç bulunmaz.
-- **5–10 Kat Daha Düşük Yapay Zekâ Maliyeti:** Teknik kontroller önce **0 USD** maliyetli yerel laboratuvar aşamasında yapılır; yapay zekâ yalnızca doğrulanmış ham kanıtları analiz edip çözüm reçetesi yazar.
-- **Sıfır Telemetri & Yerel Şifreli Kasa:** API anahtarlarınız yalnızca bilgisayarınızın işletim sistemi şifreli kasasında (Windows DPAPI / Linux Secret Service / macOS Keychain) saklanır; hiçbir dış sunucuya gönderilmez.
+## Neler sunuyor?
 
----
-
-## Nasıl Çalışır? (3 Aşamalı Mimari)
-
-Aquilen, tüm güvenlik denetimini **Sekreter → Laboratuvar → Uzman Doktor** prensibiyle çalışan 3 aşamalı hibrit bir boru hattında yürütür:
-
-```mermaid
-flowchart LR
-    U["Kullanıcı / İşletme Sahibi"] --> S1["1. Sekreter Aşaması<br/>(Rust Çekirdeği)"]
-    S1 -->|"256-bit Tek Kullanımlık Kod<br/>+ DoH 1.1.1.1 & 8.8.8.8"| V{"Mülkiyet<br/>Doğrulandı mı?"}
-    V -->|"Hayır"| X["Tarama Reddedilir<br/>(Yetkisiz Hedef Engeli)"]
-    V -->|"Evet · Sabit Genel IP"| S2["2. Laboratuvar Aşaması (0 USD)<br/>(İzole Salt-Okunur Konteyner)"]
-    S2 -->|"TLS/SSL + HTTP Başlıkları<br/>+ Nazik Port + Güvenli Nuclei"| S3["3. Uzman AI Analizi<br/>(Bütçe & Halüsinasyon Kilidi)"]
-    S3 -->|"Yalnızca Kanıtlı Bulgular"| R["Yönetici Özeti & Teknik Rapor<br/>(PDF Yazdır / HTML / Geçmiş Karşılaştırma)"]
-```
+- **Sadece kendi siteni tarar:** Her test öncesinde tek kullanımlık bir doğrulama kodu üretilir. HTML `<meta>` etiketi, doğrulama dosyası veya DNS `TXT` kaydıyla sitenin sana ait olduğu Cloudflare ve Google DNS üzerinden doğrulanmadan tarama başlamaz.
+- **Canlı siteye zarar vermez:** İçinde saldırı, kaba kuvvet veya yük testi araçları bulunmaz. Tüm kontroller salt-okunur ve hız limitlidir; istersen taramayı tek tıkla anında durdurabilirsin.
+- **API anahtarın dışarı çıkmaz:** Girdiğin anahtarlar yalnızca bilgisayarının kendi şifreli kasasında saklanır. Uygulamada herhangi bir izleme veya veri toplama servisi yoktur.
+- **Bütçe ve süre sınırı:** Her tarama için dolar ve dakika limiti koyabilirsin. Sınır dolduğunda motor otomatik olarak durur.
+- **Raporlama ve kıyaslama:** Geçmiş taramalar yerel veritabanında tutulur. İki farklı tarihteki raporu yan yana kıyaslayabilir, sonucu HTML olarak indirebilir veya doğrudan PDF olarak yazdırabilirsin.
+- **Dört dil ve iki tema:** Türkçe, İngilizce, Almanca ve Rusça arayüz ile rapor desteği; koyu ve açık tema seçeneği.
 
 ---
 
-## Güvenlik ve Gizlilik Sınırları
+## Ekran Görüntüleri
 
-Uygulama çalışırken hangi verinin **bilgisayarınızda kaldığı** ve hangi isteğin **internete çıktığı** kesin sınırlarla ayrılmıştır:
+### Ana Ekran ve Sistem Durumu
+![Aquilen Ana Ekran](screenshots/home.jpg)
 
-```mermaid
-flowchart TD
-    subgraph PC["Sizin Bilgisayarınız (100% Yerel)"]
-        UI["Aquilen Masaüstü Arayüzü<br/>(Tauri + React)"]
-        CORE["Derlenmiş Rust Güvenlik Çekirdeği<br/>(SSRF & DoH & Allowlist)"]
-        VAULT["OS Şifreli Anahtar Kasası<br/>(Windows DPAPI / Secret Service)"]
-        DB["Yerel SQLite Veritabanı<br/>(Raporlar + SHA-256 Onay Kaydı)"]
-        CTR["İzole Konteyner Motoru<br/>(--read-only · --cap-drop=ALL · Rootless)"]
-        OLLAMA["İsteğe Bağlı: Yerel Ollama<br/>(0 USD · Tamamen Çevrimdışı AI)"]
-    end
+### API Anahtarı ve Bütçe Yönetimi
+![Aquilen API Yönetimi](screenshots/api-keys.jpg)
 
-    subgraph NET["İnternet (Yalnızca İzinli Noktalar)"]
-        DOH["DNS-over-HTTPS<br/>(1.1.1.1 & 8.8.8.8)"]
-        TARGET["Yalnızca Doğrulanmış<br/>Kendi Web Siteniz"]
-        AI["Seçtiğiniz AI Sağlayıcı<br/>(Gemini / OpenAI / Claude vb.)"]
-    end
+### Denetim Raporları ve Çözüm Önerileri
+![Aquilen Raporlar](screenshots/reports.png)
 
-    UI --> CORE
-    CORE <--> VAULT
-    CORE <--> DB
-    CORE -->|"Yalnızca Doğrulama"| DOH
-    CORE -->|"Bellekten Geçici Anahtar"| CTR
-    CTR -->|"Hız-Limitli Salt-Okunur Denetim"| TARGET
-    CTR -.->|"Bulut AI Seçiliyse"| AI
-    CTR -.->|"Yerel AI Seçiliyse"| OLLAMA
-```
+### Ayarlar, Motor Kontrolü ve İşlem Geçmişi
+![Aquilen Ayarlar](screenshots/settings.jpg)
 
 ---
 
-## Video Kurulum & Kullanım Rehberleri
+## İndirme
 
-> *(YouTube videolarınızı yüklediğinizde aşağıdaki `VIDEO_ID_...` kısımlarını kendi YouTube video kimliklerinizle değiştirmeniz yeterlidir.)*
+En güncel kurulum dosyaları **[Releases](https://github.com/Ferenip/Aquilen/releases/latest)** sayfasında yer alır:
 
-| Rehber | Süre | Video Bağlantısı |
-| :--- | :---: | :--- |
-| **1. Sıfırdan Kurulum ve İlk Güvenlik Denetimi** | ~3 dk | [YouTube'da İzle (Yakında)](https://www.youtube.com/watch?v=VIDEO_ID_1) |
-| **2. Ücretsiz Google Gemini / OpenRouter API Anahtarı Alma** | ~2 dk | [YouTube'da İzle (Yakında)](https://www.youtube.com/watch?v=VIDEO_ID_2) |
-| **3. Alan Adı Doğrulama (`<meta>` / Dosya / DNS) ve Rapor İnceleme** | ~2 dk | [YouTube'da İzle (Yakında)](https://www.youtube.com/watch?v=VIDEO_ID_3) |
+| Platform | Dosya |
+| :--- | :--- |
+| Windows 10 / 11 | `Aquilen-0.1.0-Setup.exe` |
+| Linux | `Aquilen_0.1.0_amd64.AppImage` |
+| Ubuntu / Debian | `Aquilen_0.1.0_amd64.deb` |
+| Dosya Doğrulama | `SHA256SUMS.txt` |
 
-<!-- Video yüklediğinizde aşağıdaki görselli YouTube kartı şablonunun yorumunu açıp VIDEO_ID_1 yerine gerçek ID yazabilirsiniz:
-[![Aquilen Kurulum Videosu](https://img.youtube.com/vi/VIDEO_ID_1/maxresdefault.jpg)](https://www.youtube.com/watch?v=VIDEO_ID_1)
--->
-
----
-
-## İndirme (Releases)
-
-En güncel kurulum paketlerini sağdaki **[Releases](../../releases/latest)** sayfasından indirin:
-
-| İşletim Sistemi | Paket Dosyası | Boyut | Durum |
-| :--- | :--- | :---: | :---: |
-| **Windows 10 / 11 (x64)** | `Aquilen-0.1.0-Setup.exe` | ~4 MB | Hazır |
-| **Linux (Evrensel)** | `Aquilen_0.1.0_amd64.AppImage` | ~12 MB | Hazır |
-| **Ubuntu / Debian** | `aquilen_0.1.0_amd64.deb` | ~10 MB | Hazır |
-| **Bütünlük Doğrulama** | `SHA256SUMS.txt` | <1 KB | Her sürümde |
-
-### İndirilen Dosyanın Orijinalliğini Doğrulama (İsteğe Bağlı)
-
-Windows PowerShell üzerinden indirdiğiniz kurulum dosyasının `SHA256SUMS.txt` içindeki özetle birebir eşleştiğini doğrulayabilirsiniz:
+İndirdiğin Windows kurulum dosyasının bütünlüğünü kontrol etmek istersen PowerShell’de şunu çalıştırabilirsin:
 
 ```powershell
 Get-FileHash .\Aquilen-0.1.0-Setup.exe -Algorithm SHA256
@@ -116,93 +64,38 @@ Get-FileHash .\Aquilen-0.1.0-Setup.exe -Algorithm SHA256
 
 ---
 
-## Adım Adım Kurulum
+## Kurulum
 
-### 1. Aquilen Masaüstü Uygulamasını Kurun
-- **Windows:** `Aquilen-0.1.0-Setup.exe` dosyasını çalıştırın ve kurulumu tamamlayın. Masaüstünüzde ve Başlat Menünüzde **Aquilen** kısayolu oluşacaktır.
-- **Linux:** `.AppImage` dosyasına çalıştırma izni verin (`chmod +x *.AppImage`) veya `.deb` paketini kurun (`sudo apt install ./aquilen_*.deb`).
-
-### 2. İzole Tarama Motorunu (Podman veya Docker) Hazırlayın
-Aquilen, tarama araçlarını bilgisayarınızdan tamamen izole edilmiş bir konteyner içinde çalıştırır. Sisteminizde halihazırda kurulu değilse **tek seferliğine** aşağıdaki ücretsiz motorlardan birini kurun:
-
-- **Önerilen (Tüm şirket boyutları için %100 ücretsiz, Apache 2.0):** [Podman Desktop İndir](https://podman-desktop.io/downloads)
-- **Alternatif (Zaten bilgisayarınızda kuruluysa):** Docker Desktop
-
-> **Otomatik Başlatma:** Podman veya Docker kurulduktan sonra bilgisayarınızı her yeniden başlattığınızda elle açmanıza gerek yoktur. **Aquilen** açıldığında arka plan motoru uyuyorsa sizin yerinize otomatik olarak başlatır ve üst çubukta `Motor Hazır` olarak gösterir.
-
-### 3. İlk Kurulum Sihirbazını Tamamlayın
-1. Uygulamayı açın ve dilinizi seçin (`Türkçe`, `English`, `Deutsch`, `Русский`).
-2. Yasal sorumluluk beyannamesini okuyup onaylayın.
-3. adımda **"Tarama Motorunu Otomatik İndir (Ücretsiz · Hesap Gerekmez)"** butonuna tıklayın. Hazır güvenlik tarama imajı (`ghcr.io/ferenip/aquilen-engine:0.1.0`) hiçbir hesap veya giriş gerektirmeden otomatik indirilir.
-
-### 4. API Anahtarınızı Ekleyin ve Denetimi Başlatın
-1. Üst menüden **API & AI** sekmesine geçin, sağlayıcınızı seçin ve kendi API anahtarınızı yapıştırıp **Kasaya Şifreleyip Kaydet** butonuna basın.
-2. **Ana Sayfa**'da kendi web sitenizin adresini girin, üretilen tek kullanımlık kodu sitenize ekleyin (HTML `<meta>`, `aquilen-verify.txt` veya DNS `TXT`).
-3. **Sahipliği Doğrula (DoH)** → **Güvenlik Denetimini Başlat** adımıyla raporunuzu oluşturun.
+1. **Uygulamayı kur:** İşletim sistemine uygun paketi [Releases](https://github.com/Ferenip/Aquilen/releases/latest) sayfasından indirip kur.
+2. **Konteyner motorunu hazırla:** Tarama araçlarının sisteminden izole çalışması için bilgisayarında **Podman Desktop** veya **Docker Desktop** kurulu olmalıdır. Henüz kurulu değilse tamamen ücretsiz olan [Podman Desktop](https://podman-desktop.io/downloads) kurabilirsin. Bir kez kurulduktan sonra bilgisayarı yeniden başlatsan bile Aquilen açıldığında motoru arka planda kendisi başlatır.
+3. **Tarama motorunu indir:** İlk kurulum ekranında tek tıkla tarama imajını indir. Herhangi bir hesap açman veya giriş yapman gerekmez.
+4. **API anahtarını ekle ve başla:** **API & AI** sekmesinden kullanmak istediğin sağlayıcıyı seçip anahtarını kaydet. Ardından **Ana Sayfa** üzerinden kendi siteni doğrulayıp ilk denetimini başlat.
 
 ---
 
 ## Desteklenen Yapay Zekâ Sağlayıcıları
 
-| Sağlayıcı | Varsayılan Model | Tipik Denetim Maliyeti | Not |
-| :--- | :--- | :---: | :--- |
-| **Google Gemini** | `gemini-3.5-flash-lite` | ~0.001 USD (Ücretsiz kota mevcut) | Yeni başlayanlar için en kolay |
-| **DeepSeek** | `deepseek-chat` | ~0.002 USD | Çok düşük maliyetli |
-| **OpenAI** | `gpt-4o-mini` | ~0.005 USD | Geniş erişim |
-| **Anthropic Claude** | `claude-sonnet-4-20250514` | ~0.02 USD | Yüksek rapor kalitesi |
-| **OpenRouter** | `anthropic/claude-3.5-sonnet` | Modele göre | Tek anahtarla 100+ model |
-| **Yerel Ollama** | `llama3.1:8b` | **0.00 USD (Tamamen Ücretsiz)** | %100 çevrimdışı, veri cihazdan çıkmaz |
+| Sağlayıcı | Varsayılan Model | Not |
+| :--- | :--- | :--- |
+| Google Gemini | `gemini-3.5-flash-lite` | Ücretsiz kullanım kotasıyla denemek için en kolay seçenek |
+| DeepSeek | `deepseek-chat` | Çok düşük maliyetli |
+| OpenAI | `gpt-4o-mini` | Dengeli hız ve kalite |
+| Anthropic Claude | `claude-sonnet-4-5-20250929` | Detaylı raporlama |
+| OpenRouter | `google/gemini-3.5-flash-lite` | Tek anahtarla farklı modeller |
+| Yerel Ollama | `qwen2.5:14b` | Tamamen çevrimdışı ve ücretsiz |
 
 ---
 
-## Gerçek Uygulama Ekran Görüntüleri
+## Kurulum ve Kullanım Videoları
 
-### 1. Alan Adı Doğrulama & Denetim Konsolu
-![Ana Sayfa DoH Doğrulama](screenshots/home-doh-verified.png)
-
-### 2. Yönetici Özeti & Kanıtlı Güvenlik Raporu (PDF / HTML)
-![Güvenlik Raporu](screenshots/report-executive.png)
-
-### 3. Ayarlar, Çoklu Dil & SHA-256 Onay Kayıt Defteri
-![Ayarlar ve Audit Log](screenshots/settings-audit-log.png)
+- **Sıfırdan Kurulum ve İlk Tarama:** [Video bağlantısı eklenecek](https://www.youtube.com/watch?v=VIDEO_ID_1)
+- **Ücretsiz Google Gemini API Anahtarı Alma:** [Video bağlantısı eklenecek](https://www.youtube.com/watch?v=VIDEO_ID_2)
+- **Site Doğrulama ve Rapor Okuma:** [Video bağlantısı eklenecek](https://www.youtube.com/watch?v=VIDEO_ID_3)
 
 ---
 
-## Sık Sorulan Sorular
+## Sorumluluk Bildirimi
 
-<details>
-<summary><strong>1. Bu uygulama canlı web sitemi yavaşlatır mı veya çökertir mi?</strong></summary>
-<br/>
-Hayır. Aquilen yalnızca pasif ve hız-limitli (rate-limited) salt-okunur kontroller yürütür. Konteyner içinde yıkıcı istismar (exploit), brute-force veya yük testi araçları bulunmaz. Ayrıca canlı monitörde tek tıkla <strong>Acil Durdur (Kill Switch)</strong> düğmesi her an hazırdır.
-</details>
+Aquilen yalnızca sana ait olan veya yazılı test iznin bulunan web sitelerini kontrol etmek için geliştirilmiştir. İzinsiz yapılan taramalardan doğacak tüm sorumluluk kullanıcıya aittir.
 
-<details>
-<summary><strong>2. API anahtarım geliştiriciye veya başka bir sunucuya gidiyor mu?</strong></summary>
-<br/>
-Asla. API anahtarınız yalnızca kendi bilgisayarınızın işletim sistemi şifreli kasasına kaydedilir. Uygulamada hiçbir analitik, izleme veya telemetri sunucusu yoktur.
-</details>
-
-<details>
-<summary><strong>3. Bilgisayarımı yeniden başlattığımda Docker veya Podman'ı elle açmam gerekir mi?</strong></summary>
-<br/>
-Hayır. Podman veya Docker sisteminizde bir kez kurulduktan sonra, Aquilen her açıldığında arka plan motorunun çalışıp çalışmadığını denetler; kapalıysa arka planda otomatik olarak başlatıp hazır hale getirir.
-</details>
-
-<details>
-<summary><strong>4. Docker Desktop şirketim için ücretli mi?</strong></summary>
-<br/>
-Docker Desktop 250'den fazla çalışanı veya yıllık 10 milyon USD üzeri geliri olan büyük işletmeler için ücretli lisans gerektirir. Bu nedenle Aquilen varsayılan olarak tüm işletme boyutlarında <strong>%100 ücretsiz ve açık kaynaklı Podman Desktop</strong> ile çalışacak şekilde tasarlanmıştır; kişisel kullanım veya küçük işletmelerde mevcut Docker Desktop ile de sorunsuz çalışır.
-</details>
-
-<details>
-<summary><strong>5. Başka birinin web sitesini test edebilir miyim?</strong></summary>
-<br/>
-Hayır. Uygulama, DNS-over-HTTPS üzerinden hedef sitenin mülkiyetini tek kullanımlık 256-bit kodla doğrulamadan tarama motorunu kesinlikle başlatmaz.
-</details>
-
----
-
-## Yasal Sorumluluk Bildirimi & Lisans Atıfları
-
-- Bu yazılım **yalnızca mülkiyeti size ait olan veya yazılı test yetkiniz bulunan** web sitelerinin güvenliğini denetlemek için geliştirilmiştir. Yetkisiz sistemlere yönelik kullanım hukuka aykırıdır ve tüm sorumluluk kullanıcıya aittir.
-- Kullanılan açık kaynaklı güvenlik bileşenlerinin lisans bildirimleri [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) dosyasında yer almaktadır.
+Kullanılan açık kaynaklı bileşenlerin lisans bilgileri [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) dosyasında yer alır.
